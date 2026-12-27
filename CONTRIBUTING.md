@@ -13,7 +13,7 @@ python -m pip install -e .
 python -m unittest
 ```
 
-CI also runs `ruff check .` and `mypy src`.
+CI also runs `ruff check .` and `mypy src`. It tests on Linux and Windows; the macOS tests run once a week.
 
 ## Report a wrong result
 
