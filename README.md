@@ -18,7 +18,7 @@ It is plain Python 3.9 or later, with no dependencies.
 ## Install
 
 ```console
-pip install git+https://github.com/JeuneBlavan/rbx-asset-lint
+pip install rbx-asset-lint
 ```
 
 ## Use
@@ -38,7 +38,7 @@ Exit codes: `0` no error found, `1` errors found (or warnings, with `--strict`),
 - uses: actions/checkout@v7
   with:
     lfs: true  # if your assets are stored with Git LFS
-- uses: JeuneBlavan/rbx-asset-lint@main
+- uses: JeuneBlavan/rbx-asset-lint@v0.1.0
   with:
     paths: assets
 ```
@@ -109,6 +109,7 @@ An unknown key or rule is an error, so a typo never disables a check.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Adding a rule takes one function and one test.
+See [CONTRIBUTING.md](https://github.com/JeuneBlavan/rbx-asset-lint/blob/main/CONTRIBUTING.md).
+Adding a rule takes one function and one test.
 
 This project is not affiliated with or endorsed by Roblox Corporation. MIT license.
