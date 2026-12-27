@@ -62,23 +62,28 @@ Each rule comes from the Roblox documentation for [models][spec] and [textures][
 | Rule | Default | Checks that |
 |---|---|---|
 | RBX001 unreadable-file | error | the file can be read, and is not a Git LFS pointer |
-| RBX101 too-many-triangles | error | a mesh has at most 20,000 triangles |
+| RBX101 too-many-triangles | warning | a mesh has at most 20,000 triangles |
 | RBX102 ngon | warning | faces have 3 or 4 sides |
-| RBX103 multiple-materials | error | a mesh uses one material |
+| RBX103 multiple-materials | error | an FBX mesh uses one material |
 | RBX104 multiple-uv-sets | error | a mesh has one UV set |
 | RBX105 uv-out-of-range | warning | UVs stay between 0 and 1 |
 | RBX106 open-edges | warning | a mesh is watertight |
 | RBX107 zero-thickness | warning | a mesh is not flat |
 | RBX201 too-many-influences | error | a vertex follows at most 4 bones |
 | RBX202 root-influence | warning | the root bone does not deform vertices |
-| RBX301 multiple-animations | error | a file holds one animation |
+| RBX301 multiple-animations | warning | a file holds one animation |
 | RBX401 texture-too-large | error | a texture is at most 4096 x 4096 pixels |
 | RBX402 pbr-map-channels | warning | `*_roughness` and `*_metalness` images are grayscale |
+
+RBX101 and RBX301 are warnings because the Studio Importer accepts these files. It keeps the full mesh, and reduces it
+to 20,000 triangles when rendering. In a GLB, each primitive becomes [its own MeshPart][importer], so RBX101 counts the
+triangles of each primitive, and several materials are fine.
 
 Texture rules also apply to images embedded in models. For texture size, the Roblox page gives both 4096 x 4096 and
 1024 x 1024 as a maximum; RBX401 uses the higher one, so that it never reports a texture that Roblox accepts.
 
 [spec]: https://create.roblox.com/docs/art/modeling/specifications
+[importer]: https://create.roblox.com/docs/studio/importer
 [tex]: https://create.roblox.com/docs/art/modeling/texture-specifications
 
 ## Configure
@@ -88,12 +93,12 @@ Put a `rbx-asset-lint.json` where you run the command, or pass `--config`:
 ```json
 {
   "max_triangles": 4000,
-  "rules": { "RBX105": "off", "RBX106": "error" },
+  "rules": { "RBX101": "error", "RBX105": "off" },
   "exclude": ["backup/*", "*/source/*"]
 }
 ```
 
-- `max_triangles`: a lower budget, such as 4,000 for accessories.
+- `max_triangles`: a lower budget, such as 4,000 for accessories. Set RBX101 to `error` to enforce it.
 - `rules`: `error`, `warning` or `off` for each rule.
 - `exclude`: patterns relative to the configuration file. `*` also matches `/`.
 

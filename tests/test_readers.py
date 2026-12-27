@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from rbx_asset_lint.readers import ReadError, read
+from rbx_asset_lint.rules import Settings, check
 
 from . import builders as b
 
@@ -45,8 +46,8 @@ class SceneTests(ReaderCase):
             self.assertEqual([max(u for u, _ in uvs) for uvs in scene.meshes[0].uv_sets], [1.0, 3.0])
 
     def test_counts_only_materials_used_by_faces(self):
-        for scene in self.each(meshes=[b.cube(face_materials=[0, 0, 0, 2, 2, 2])]):
-            self.assertEqual(scene.meshes[0].materials, 2)
+        scene = self.load("a.fbx", b.fbx(meshes=[b.cube(face_materials=[0, 0, 0, 2, 2, 2])]))
+        self.assertEqual(scene.meshes[0].materials, 2)
 
     def test_reads_skin_weights_and_bone_parents(self):
         weights = {"Root": {0: 0.25}, "Arm": {0: 0.75, 1: 1.0}}
@@ -97,6 +98,11 @@ class FbxTests(ReaderCase):
 
 
 class GlbTests(ReaderCase):
+    def test_each_primitive_counts_as_its_own_mesh_part(self):
+        scene = self.load("a.glb", b.glb(meshes=[b.cube(face_materials=[0, 0, 0, 0, 1, 1])]))
+        self.assertEqual([(m.name, m.triangles, m.materials) for m in scene.meshes], [("Cube", 8, 1)])
+        self.assertEqual(check(scene, Settings()), [])  # the cut between two primitives is not a hole
+
     def test_refuses_draco_compression_by_name(self):
         data = b.glb_from({"asset": {"version": "2.0"}, "extensionsRequired": ["KHR_draco_mesh_compression"]})
         self.assertIn("KHR_draco_mesh_compression", self.refuse("a.glb", data))

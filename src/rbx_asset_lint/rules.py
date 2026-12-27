@@ -76,7 +76,7 @@ def _is_flat(mesh: Mesh) -> bool:
     return bool(mesh.faces) and min(extents) <= max(extents) * _FLAT
 
 
-@_rule("RBX101", "too-many-triangles", "error", "A mesh cannot exceed 20,000 triangles.", _GEOMETRY)
+@_rule("RBX101", "too-many-triangles", "warning", "Studio renders at most 20,000 triangles per mesh.", _GEOMETRY)
 def _triangles(scene, settings):
     for mesh in scene.meshes:
         if mesh.triangles > settings.max_triangles:
@@ -160,10 +160,10 @@ def _root_influence(scene, settings):
                 yield mesh.name, "%d vertices follow the root bone %r" % (count, root)
 
 
-@_rule("RBX301", "multiple-animations", "error", "A file can only hold one animation.", _ANIMATION)
+@_rule("RBX301", "multiple-animations", "warning", "A file should hold one animation.", _ANIMATION)
 def _animations(scene, settings):
     if len(scene.animations) > 1:
-        yield "animations", "%d animations in one file, export them separately" % len(scene.animations)
+        yield "animations", "%d animations in one file, the documentation allows one" % len(scene.animations)
 
 
 @_rule("RBX401", "texture-too-large", "error", "A texture cannot exceed 4096 x 4096 pixels.", _TEXTURES)

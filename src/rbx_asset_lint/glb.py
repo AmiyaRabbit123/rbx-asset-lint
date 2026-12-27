@@ -76,8 +76,9 @@ def _faces(corners: List[int], mode: int) -> list:
 
 
 def _mesh(file: _File, name: str, primitives: List[Dict[str, Any]], joints: Optional[List[str]]) -> Mesh:
-    mesh = Mesh(name, [], [], [], 0, [])
-    materials = set()
+    # Studio makes one MeshPart per primitive, and a primitive has one material. The faces stay together here,
+    # because the cut between two primitives is not a hole in the model.
+    mesh = Mesh(name, [], [], [], 1, [])
     for primitive in primitives:
         attributes = primitive["attributes"]
         positions = file.accessor(attributes["POSITION"])
@@ -89,8 +90,9 @@ def _mesh(file: _File, name: str, primitives: List[Dict[str, Any]], joints: Opti
             raise ReadError("mesh %r has a face that points to a missing vertex" % name)
         base = len(mesh.positions)
         mesh.positions += positions
-        mesh.faces += _faces([base + corner for corner in corners], primitive.get("mode", _TRIANGLES))
-        materials.add(primitive.get("material"))
+        faces = _faces([base + corner for corner in corners], primitive.get("mode", _TRIANGLES))
+        mesh.faces += faces
+        mesh.parts.append(len(faces))
         while "TEXCOORD_%d" % len(mesh.uv_sets) in attributes:
             mesh.uv_sets.append([])
         for k, uvs in enumerate(mesh.uv_sets):
@@ -108,7 +110,6 @@ def _mesh(file: _File, name: str, primitives: List[Dict[str, Any]], joints: Opti
                             row[joints[joint]] = row.get(joints[joint], 0.0) + weight
                 part += 1
             mesh.influences += [row for row in rows if row]
-    mesh.materials = len(materials)
     return mesh
 
 

@@ -23,7 +23,7 @@ class RuleTests(unittest.TestCase):
 
     def test_triangle_limit_is_inclusive(self):
         self.assertEqual(found(Scene(meshes=[mesh()]), max_triangles=12), [])
-        self.assertEqual(found(Scene(meshes=[mesh()]), max_triangles=11), [("RBX101", "error")])
+        self.assertEqual(found(Scene(meshes=[mesh()]), max_triangles=11), [("RBX101", "warning")])
 
     def test_default_triangle_limit_is_the_documented_one(self):
         self.assertEqual(Settings().max_triangles, 20_000)
@@ -73,7 +73,7 @@ class RuleTests(unittest.TestCase):
 
     def test_flags_more_than_one_animation(self):
         self.assertEqual(found(Scene(animations=["Walk"])), [])
-        self.assertEqual(found(Scene(animations=["Walk", "Run"])), [("RBX301", "error")])
+        self.assertEqual(found(Scene(animations=["Walk", "Run"])), [("RBX301", "warning")])
 
     def test_flags_textures_over_4096(self):
         self.assertEqual(found(Scene(images=[Image("T", 4096, 4096, 3, 8)])), [])

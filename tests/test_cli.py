@@ -86,10 +86,10 @@ class SelectionTests(CliCase):
 
 class ConfigTests(CliCase):
     def test_limits_and_severities_come_from_the_config(self):
-        config = self.write("c.json", json.dumps({"max_triangles": 4, "rules": {"RBX101": "warning"}}))
+        config = self.write("c.json", json.dumps({"max_triangles": 4, "rules": {"RBX101": "error"}}))
         code, out, _ = self.run_cli("--config", config, self.folder)
-        self.assertEqual(code, 0)
-        self.assertIn("warning RBX101", out)
+        self.assertEqual(code, 1)
+        self.assertIn("error RBX101", out)
 
     def test_mistakes_in_the_config_exit_2_and_name_the_mistake(self):
         cases = {"RBX999": {"rules": {"RBX999": "off"}}, "loud": {"rules": {"RBX101": "loud"}},
@@ -132,7 +132,7 @@ class FormatTests(CliCase):
 
     def test_parallel_and_serial_runs_give_the_same_report(self):
         for k in range(12):
-            self.write("many/%02d.glb" % k, b.glb(meshes=[b.cube("M%d" % k, face_materials=[0, 0, 0, 1, 1, 1])]))
+            self.write("many/%02d.fbx" % k, b.fbx(meshes=[b.cube("M%d" % k, face_materials=[0, 0, 0, 1, 1, 1])]))
         self.assertEqual(self.run_cli("--jobs", 1, self.folder), self.run_cli("--jobs", 2, self.folder))
 
 

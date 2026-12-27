@@ -16,12 +16,14 @@ class Mesh:
     positions: List[Tuple[float, float, float]]
     faces: List[Tuple[int, ...]]
     uv_sets: List[List[Tuple[float, float]]]
-    materials: int  # materials used by at least one face
+    materials: int  # materials used by the faces of one MeshPart
     influences: List[Dict[str, float]]  # one {bone: weight} per skinned vertex
+    parts: List[int] = field(default_factory=list)  # triangles of each MeshPart, if Studio makes several
 
     @property
     def triangles(self) -> int:
-        return sum(len(face) - 2 for face in self.faces if len(face) > 2)
+        """Triangles of the mesh, or of its largest MeshPart."""
+        return max(self.parts) if self.parts else sum(len(face) - 2 for face in self.faces if len(face) > 2)
 
 
 @dataclass
