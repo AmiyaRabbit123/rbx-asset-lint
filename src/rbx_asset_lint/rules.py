@@ -1,0 +1,194 @@
+"""The rules. Each one checks a requirement of the Roblox documentation, which it links to."""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass, field
+from typing import Callable, Dict, Iterator, List, Optional, Tuple
+
+from .model import Mesh, Scene
+
+_DOCS = "https://create.roblox.com/docs/art/modeling/"
+_GEOMETRY = _DOCS + "specifications#geometry"
+_SKINNING = _DOCS + "specifications#rigging-and-skinning"
+_ANIMATION = _DOCS + "specifications#animations"
+_TEXTURES = _DOCS + "texture-specifications"
+_UV = _DOCS + "texture-specifications#uv-mapping"
+
+MAX_INFLUENCES = 4
+MAX_TEXTURE_SIZE = 4096
+_UV_TOLERANCE = 1e-4
+_FLAT = 1e-6  # thickness under this share of the largest side is zero thickness
+_SINGLE_CHANNEL = re.compile(r"(?:^|[_\-. ])(?:roughness|rgh|metalness|metallic|mtl)$", re.IGNORECASE)
+
+SEVERITIES = ("error", "warning", "off")
+
+
+@dataclass
+class Settings:
+    max_triangles: int = 20_000
+    severities: Dict[str, str] = field(default_factory=dict)
+    exclude: List[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Finding:
+    rule: str
+    severity: str
+    subject: str
+    message: str
+
+
+Check = Callable[[Scene, Settings], Iterator[Tuple[str, str]]]
+
+
+@dataclass(frozen=True)
+class Rule:
+    id: str
+    name: str
+    severity: str
+    summary: str
+    url: str
+    check: Optional[Check] = None
+
+
+RULES: Dict[str, Rule] = {}
+
+
+def _rule(id: str, name: str, severity: str, summary: str, url: str) -> Callable[[Check], Check]:
+    def register(check: Check) -> Check:
+        RULES[id] = Rule(id, name, severity, summary, url, check)
+        return check
+    return register
+
+
+RULES["RBX001"] = Rule("RBX001", "unreadable-file", "error", "The file cannot be read.",
+                       "https://create.roblox.com/docs/art/modeling/export-requirements")
+
+
+def _extents(mesh: Mesh) -> List[float]:
+    return [max(axis) - min(axis) for axis in zip(*mesh.positions)] if mesh.positions else [0.0]
+
+
+def _is_flat(mesh: Mesh) -> bool:
+    extents = _extents(mesh)
+    return bool(mesh.faces) and min(extents) <= max(extents) * _FLAT
+
+
+@_rule("RBX101", "too-many-triangles", "error", "A mesh cannot exceed 20,000 triangles.", _GEOMETRY)
+def _triangles(scene, settings):
+    for mesh in scene.meshes:
+        if mesh.triangles > settings.max_triangles:
+            yield mesh.name, "%d triangles, the limit is %d" % (mesh.triangles, settings.max_triangles)
+
+
+@_rule("RBX102", "ngon", "warning", "Faces should be quads or triangles.", _GEOMETRY)
+def _ngons(scene, settings):
+    for mesh in scene.meshes:
+        count = sum(len(face) > 4 for face in mesh.faces)
+        if count:
+            yield mesh.name, "%d of %d faces have more than 4 sides" % (count, len(mesh.faces))
+
+
+@_rule("RBX103", "multiple-materials", "error", "A mesh can only have one material.", _TEXTURES)
+def _materials(scene, settings):
+    for mesh in scene.meshes:
+        if mesh.materials > 1:
+            yield mesh.name, "uses %d materials, only 1 is allowed" % mesh.materials
+
+
+@_rule("RBX104", "multiple-uv-sets", "error", "A mesh can only have one UV set.", _UV)
+def _uv_sets(scene, settings):
+    for mesh in scene.meshes:
+        if len(mesh.uv_sets) > 1:
+            yield mesh.name, "has %d UV sets, only 1 is allowed" % len(mesh.uv_sets)
+
+
+@_rule("RBX105", "uv-out-of-range", "warning", "UVs should stay in the 0 to 1 space.", _UV)
+def _uv_range(scene, settings):
+    low, high = -_UV_TOLERANCE, 1 + _UV_TOLERANCE
+    for mesh in scene.meshes:
+        uvs = [uv for uv_set in mesh.uv_sets for uv in uv_set]
+        count = sum(not (low <= u <= high and low <= v <= high) for u, v in uvs)
+        if count:
+            yield mesh.name, "%d of %d UV coordinates are outside 0 to 1" % (count, len(uvs))
+
+
+@_rule("RBX106", "open-edges", "warning", "Geometry should be watertight.", _GEOMETRY)
+def _open_edges(scene, settings):
+    for mesh in scene.meshes:
+        if not mesh.faces or _is_flat(mesh):
+            continue
+        # Exporters split a vertex wherever its UV or normal changes: compare places, not vertex numbers.
+        step = max(_extents(mesh)) * _FLAT
+        place = [tuple(round(c / step) for c in position) for position in mesh.positions]
+        edges = Counter()
+        for face in mesh.faces:
+            corners = [place[index] for index in face]
+            for a, b in zip(corners, corners[1:] + corners[:1]):
+                if a != b:
+                    edges[(a, b) if a < b else (b, a)] += 1
+        count = sum(uses == 1 for uses in edges.values())
+        if count:
+            yield mesh.name, "%d open edges, the mesh has holes" % count
+
+
+@_rule("RBX107", "zero-thickness", "warning", "A mesh must have some volume.", _GEOMETRY)
+def _thickness(scene, settings):
+    for mesh in scene.meshes:
+        if _is_flat(mesh):
+            yield mesh.name, "is flat, it must have some thickness"
+
+
+@_rule("RBX201", "too-many-influences", "error", "A vertex cannot follow more than 4 bones.", _SKINNING)
+def _influences(scene, settings):
+    for mesh in scene.meshes:
+        counts = [sum(weight > 0 for weight in row.values()) for row in mesh.influences]
+        over = sum(count > MAX_INFLUENCES for count in counts)
+        if over:
+            yield mesh.name, "%d vertices follow more than %d bones (up to %d)" % (over, MAX_INFLUENCES, max(counts))
+
+
+@_rule("RBX202", "root-influence", "warning", "The root bone should not deform vertices.", _SKINNING)
+def _root_influence(scene, settings):
+    roots = {parent for parent in scene.bones.values() if parent and scene.bones.get(parent) is None}
+    for mesh in scene.meshes:
+        for root in sorted(roots):
+            count = sum(row.get(root, 0) > 0 for row in mesh.influences)
+            if count:
+                yield mesh.name, "%d vertices follow the root bone %r" % (count, root)
+
+
+@_rule("RBX301", "multiple-animations", "error", "A file can only hold one animation.", _ANIMATION)
+def _animations(scene, settings):
+    if len(scene.animations) > 1:
+        yield "animations", "%d animations in one file, export them separately" % len(scene.animations)
+
+
+@_rule("RBX401", "texture-too-large", "error", "A texture cannot exceed 4096 x 4096 pixels.", _TEXTURES)
+def _texture_size(scene, settings):
+    for image in scene.images:
+        if max(image.width, image.height) > MAX_TEXTURE_SIZE:
+            yield image.name, "%d x %d pixels, the limit is %d x %d" % (
+                image.width, image.height, MAX_TEXTURE_SIZE, MAX_TEXTURE_SIZE)
+
+
+@_rule("RBX402", "pbr-map-channels", "warning", "Roughness and metalness maps should be grayscale.", _TEXTURES)
+def _pbr_channels(scene, settings):
+    for image in scene.images:
+        if image.channels > 1 and _SINGLE_CHANNEL.search(image.name):
+            yield image.name, "has %d channels, a single grayscale channel is expected" % image.channels
+
+
+def severity_of(rule: Rule, settings: Settings) -> str:
+    return settings.severities.get(rule.id, rule.severity)
+
+
+def check(scene: Scene, settings: Settings) -> List[Finding]:
+    return [
+        Finding(rule.id, severity_of(rule, settings), subject, message)
+        for rule in RULES.values()
+        if rule.check and severity_of(rule, settings) != "off"
+        for subject, message in rule.check(scene, settings)
+    ]

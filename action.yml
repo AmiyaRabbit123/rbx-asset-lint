@@ -1,0 +1,40 @@
+name: rbx-asset-lint
+description: Check FBX, GLB and texture files against Roblox's documented limits.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  paths:
+    description: Files or folders to check, one per line.
+    default: .
+  config:
+    description: Configuration file. By default, rbx-asset-lint.json if it exists.
+    default: ""
+  strict:
+    description: Set to true to fail on warnings too.
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        PYTHONPATH: ${{ github.action_path }}/src
+      run: |
+        arguments=(--format github)
+        if [ -n "$INPUT_CONFIG" ]; then arguments+=(--config "$INPUT_CONFIG"); fi
+        if [ "$INPUT_STRICT" = "true" ]; then arguments+=(--strict); fi
+        arguments+=(--)
+        while IFS= read -r path; do
+          if [ -n "$path" ]; then arguments+=("$path"); fi
+        done <<< "$INPUT_PATHS"
+        for python in python3 python; do
+          # Windows has a "python3" that only opens the Microsoft Store: try the command, do not just look for it.
+          if "$python" -c "import sys; sys.exit(sys.version_info < (3, 9))" >/dev/null 2>&1; then
+            exec "$python" -m rbx_asset_lint "${arguments[@]}"
+          fi
+        done
+        echo "::error::rbx-asset-lint needs Python 3.9 or later. Add actions/setup-python before this step."
+        exit 2

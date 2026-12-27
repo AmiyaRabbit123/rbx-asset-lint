@@ -1,0 +1,20 @@
+name: Wrong result or crash
+description: A rule reports something wrong, misses something, or the tool fails.
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the command and its output.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version
+      description: Output of rbx-asset-lint --version
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Where does the file come from?
+      placeholder: Blender 5.0, FBX export

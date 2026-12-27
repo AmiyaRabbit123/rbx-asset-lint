@@ -1,0 +1,6 @@
+- id: rbx-asset-lint
+  name: rbx-asset-lint
+  description: Check FBX, GLB and texture files against Roblox's documented limits.
+  entry: rbx-asset-lint
+  language: python
+  files: (?i)\.(fbx|glb|png|jpe?g|tga|bmp)$

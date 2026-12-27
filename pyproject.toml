@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rbx-asset-lint"
+description = "Check FBX, GLB and texture files against Roblox's documented limits, before you import them."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["roblox", "fbx", "glb", "linter", "gamedev", "assets"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/JeuneBlavan/rbx-asset-lint"
+Issues = "https://github.com/JeuneBlavan/rbx-asset-lint/issues"
+Changelog = "https://github.com/JeuneBlavan/rbx-asset-lint/blob/main/CHANGELOG.md"
+
+[project.scripts]
+rbx-asset-lint = "rbx_asset_lint.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "rbx_asset_lint.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["UP006", "UP007", "UP031", "UP035", "UP045", "B905"]  # Python 3.9 syntax, printf formatting
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]

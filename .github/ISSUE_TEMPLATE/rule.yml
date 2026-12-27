@@ -1,0 +1,14 @@
+name: New rule
+description: Suggest a check.
+labels: [enhancement]
+body:
+  - type: input
+    attributes:
+      label: Link to the requirement in the Roblox documentation
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What should be reported, and what should not?
+    validations:
+      required: true
