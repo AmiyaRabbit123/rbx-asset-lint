@@ -77,7 +77,7 @@ class RuleTests(unittest.TestCase):
 
     def test_flags_textures_over_4096(self):
         self.assertEqual(found(Scene(images=[Image("T", 4096, 4096, 3, 8)])), [])
-        self.assertEqual(found(Scene(images=[Image("T", 4097, 16, 3, 8)])), [("RBX401", "error")])
+        self.assertEqual(found(Scene(images=[Image("T", 4097, 16, 3, 8)])), [("RBX401", "warning")])
 
     def test_flags_color_channels_in_a_single_channel_pbr_map(self):
         for name in ("rock_roughness", "Rock-Metalness", "rock_rgh"):

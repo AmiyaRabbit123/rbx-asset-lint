@@ -72,19 +72,21 @@ Each rule comes from the Roblox documentation for [models][spec] and [textures][
 | RBX201 too-many-influences | error | a vertex follows at most 4 bones |
 | RBX202 root-influence | warning | the root bone does not deform vertices |
 | RBX301 multiple-animations | warning | a file holds one animation |
-| RBX401 texture-too-large | error | a texture is at most 4096 x 4096 pixels |
+| RBX401 texture-too-large | warning | a texture is at most 4096 x 4096 pixels |
 | RBX402 pbr-map-channels | warning | `*_roughness` and `*_metalness` images are grayscale |
 
 RBX101 and RBX301 are warnings because the Studio Importer accepts these files. It keeps the full mesh, and reduces it
 to 20,000 triangles when rendering. In a GLB, each primitive becomes [its own MeshPart][importer], so RBX101 counts the
 triangles of each primitive, and several materials are fine.
 
-Texture rules also apply to images embedded in models. For texture size, the Roblox page gives both 4096 x 4096 and
-1024 x 1024 as a maximum; RBX401 uses the higher one, so that it never reports a texture that Roblox accepts.
+Texture rules also apply to images embedded in models. RBX401 is a warning because Roblox imports images up to 8k, and
+[renders them at 4096 x 4096 at most][4k]. The texture page also gives 1024 x 1024 as a maximum in one place; RBX401
+does not use it.
 
 [spec]: https://create.roblox.com/docs/art/modeling/specifications
 [importer]: https://create.roblox.com/docs/studio/importer
 [tex]: https://create.roblox.com/docs/art/modeling/texture-specifications
+[4k]: https://devforum.roblox.com/t/4k-texture-rendering/4316229
 
 ## Configure
 

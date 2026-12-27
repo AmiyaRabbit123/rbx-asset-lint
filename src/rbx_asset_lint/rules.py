@@ -166,11 +166,11 @@ def _animations(scene, settings):
         yield "animations", "%d animations in one file, the documentation allows one" % len(scene.animations)
 
 
-@_rule("RBX401", "texture-too-large", "error", "A texture cannot exceed 4096 x 4096 pixels.", _TEXTURES)
+@_rule("RBX401", "texture-too-large", "warning", "A texture should not exceed 4096 x 4096 pixels.", _TEXTURES)
 def _texture_size(scene, settings):
     for image in scene.images:
         if max(image.width, image.height) > MAX_TEXTURE_SIZE:
-            yield image.name, "%d x %d pixels, the limit is %d x %d" % (
+            yield image.name, "%d x %d pixels, Roblox renders at most %d x %d" % (
                 image.width, image.height, MAX_TEXTURE_SIZE, MAX_TEXTURE_SIZE)
 
 

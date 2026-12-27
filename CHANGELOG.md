@@ -2,6 +2,11 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- RBX401 (texture over 4096 x 4096) is a warning: Roblox imports images up to 8k, and renders them at 4096 x 4096 at
+  most. If your CI relies on this limit, set `"RBX401": "error"` in the configuration.
+
 ## 0.2.0
 
 Three rules now match what the Studio Importer does:
