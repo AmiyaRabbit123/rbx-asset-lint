@@ -38,7 +38,7 @@ Exit codes: `0` no error found, `1` errors found (or warnings, with `--strict`),
 - uses: actions/checkout@v7
   with:
     lfs: true  # if your assets are stored with Git LFS
-- uses: JeuneBlavan/rbx-asset-lint@v0.1.0
+- uses: JeuneBlavan/rbx-asset-lint@v0.2.0
   with:
     paths: assets
 ```
@@ -50,7 +50,7 @@ Findings appear as annotations on the pull request.
 ```yaml
 repos:
   - repo: https://github.com/JeuneBlavan/rbx-asset-lint
-    rev: v0.1.0
+    rev: v0.2.0
     hooks:
       - id: rbx-asset-lint
 ```
