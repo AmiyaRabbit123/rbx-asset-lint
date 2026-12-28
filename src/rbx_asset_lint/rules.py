@@ -21,6 +21,7 @@ MAX_TEXTURE_SIZE = 4096
 _UV_TOLERANCE = 1e-4
 _FLAT = 1e-6  # thickness under this share of the largest side is zero thickness
 _SINGLE_CHANNEL = re.compile(r"(?:^|[_\-. ])(?:roughness|rgh|metalness|metallic|mtl)$", re.IGNORECASE)
+_NORMAL_MAP = re.compile(r"(?:^|[_\-. ])(?:normal(?:[_\-. ]?map)?|nrm)$", re.IGNORECASE)
 
 SEVERITIES = ("error", "warning", "off")
 
@@ -179,6 +180,14 @@ def _pbr_channels(scene, settings):
     for image in scene.images:
         if image.channels > 1 and _SINGLE_CHANNEL.search(image.name):
             yield image.name, "has %d channels, a single grayscale channel is expected" % image.channels
+
+
+@_rule("RBX403", "normal-map-channels", "warning", "Normal maps should be RGB, not grayscale.", _TEXTURES)
+def _normal_channels(scene, settings):
+    for image in scene.images:
+        if image.channels < 3 and _NORMAL_MAP.search(image.name):
+            yield image.name, "has %d channel%s, an RGB normal map is expected" % (
+                image.channels, "" if image.channels == 1 else "s")
 
 
 def severity_of(rule: Rule, settings: Settings) -> str:
