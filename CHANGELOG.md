@@ -2,6 +2,11 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- RBX403 (normal map with fewer than 3 channels) is a new warning: a normal map is an RGB image, so a single
+  grayscale channel cannot hold one.
+
 ## 0.3.0
 
 - RBX401 (texture over 4096 x 4096) is a warning: Roblox imports images up to 8k, and renders them at 4096 x 4096 at

@@ -74,6 +74,7 @@ Each rule comes from the Roblox documentation for [models][spec] and [textures][
 | RBX301 multiple-animations | warning | a file holds one animation |
 | RBX401 texture-too-large | warning | a texture is at most 4096 x 4096 pixels |
 | RBX402 pbr-map-channels | warning | `*_roughness` and `*_metalness` images are grayscale |
+| RBX403 normal-map-channels | warning | `*_normal` images are RGB, not grayscale |
 
 RBX101 and RBX301 are warnings because the Studio Importer accepts these files. It keeps the full mesh, and reduces it
 to 20,000 triangles when rendering. In a GLB, each primitive becomes [its own MeshPart][importer], so RBX101 counts the
