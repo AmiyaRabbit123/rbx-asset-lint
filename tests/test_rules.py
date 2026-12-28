@@ -86,6 +86,17 @@ class RuleTests(unittest.TestCase):
                 self.assertEqual(found(Scene(images=[Image(name, 64, 64, 1, 8)])), [])
         self.assertEqual(found(Scene(images=[Image("rock_color", 64, 64, 3, 8)])), [])
 
+    def test_flags_a_single_channel_normal_map(self):
+        for name in ("rock_normal", "Rock-NormalMap", "rock_normal_map", "rock_nrm"):
+            with self.subTest(name):
+                self.assertEqual(found(Scene(images=[Image(name, 64, 64, 1, 8)])), [("RBX403", "warning")])
+                self.assertEqual(found(Scene(images=[Image(name, 64, 64, 3, 8)])), [])
+        # Grayscale plus alpha still has no RGB channels to read a normal from; RGBA is fine.
+        self.assertEqual(found(Scene(images=[Image("rock_normal", 64, 64, 2, 8)])), [("RBX403", "warning")])
+        self.assertEqual(found(Scene(images=[Image("rock_normal", 64, 64, 4, 8)])), [])
+        self.assertEqual(found(Scene(images=[Image("rock_color", 64, 64, 1, 8)])), [])
+        self.assertEqual(found(Scene(images=[Image("abnormal", 64, 64, 1, 8)])), [])
+
     def test_settings_can_silence_or_promote_a_rule(self):
         scene = Scene(meshes=[mesh(materials=2)])
         self.assertEqual(found(scene, severities={"RBX103": "off"}), [])
