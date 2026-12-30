@@ -63,7 +63,7 @@ Each rule comes from the Roblox documentation for [models][spec] and [textures][
 |---|---|---|
 | RBX001 unreadable-file | error | the file can be read, and is not a Git LFS pointer |
 | RBX101 too-many-triangles | warning | a mesh has at most 20,000 triangles |
-| [RBX102 ngon](docs/rules/RBX102.md) | warning | faces have 3 or 4 sides |
+| [RBX102 ngon][rbx102] | warning | faces have 3 or 4 sides |
 | RBX103 multiple-materials | error | an FBX mesh uses one material |
 | RBX104 multiple-uv-sets | error | a mesh has one UV set |
 | RBX105 uv-out-of-range | warning | UVs stay between 0 and 1 |
@@ -84,6 +84,7 @@ Texture rules also apply to images embedded in models. RBX401 is a warning becau
 [renders them at 4096 x 4096 at most][4k]. The texture page also gives 1024 x 1024 as a maximum in one place; RBX401
 does not use it.
 
+[rbx102]: https://github.com/JeuneBlavan/rbx-asset-lint/blob/main/docs/rules/RBX102.md
 [spec]: https://create.roblox.com/docs/art/modeling/specifications
 [importer]: https://create.roblox.com/docs/studio/importer
 [tex]: https://create.roblox.com/docs/art/modeling/texture-specifications
