@@ -2,10 +2,11 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.4.0
 
 - RBX403 (normal map with fewer than 3 channels) is a new warning: a normal map is an RGB image, so a single
-  grayscale channel cannot hold one.
+  grayscale channel cannot hold one. With `--strict`, it makes the check fail; set `"RBX403": "off"` to ignore it.
+  Contributed by Vivekbhamboo7 (#17).
 
 ## 0.3.0
 
